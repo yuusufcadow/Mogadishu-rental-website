@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import homestay from "../../assets/homestay.jpg";
-import visitImage from "../../assets/homestay.jpg";
-import applyImage from "../../assets/homestay.jpg";
-import moveImage from "../../assets/homestay.jpg";
+import homestay from "../../assets/browse.png";
+import visitImage from "../../assets/book.png";
+import applyImage from "../../assets/apply.png";
+import moveImage from "../../assets/move.png";
 
 function Place() {
   const primary = "#1447e6";
@@ -75,20 +75,30 @@ function Place() {
                   key={step.id}
                   type="button"
                   onClick={() => setActiveStep(step.id)}
-                  className="flex flex-col items-center text-center transition"
+                  onMouseEnter={() => setActiveStep(step.id)}
+                  className="group flex flex-col items-center text-center transition duration-300"
                 >
                   <span
-                    className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center text-sm font-bold transition-all duration-300"
+                    className="flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center text-sm font-bold transition-all duration-300 group-hover:scale-110"
                     style={{
                       borderRadius: "2px",
                       backgroundColor: isActive ? primary : "#f3f4f6",
                       color: isActive ? "#ffffff" : "#111827",
+                      boxShadow: isActive
+                        ? "0 10px 25px rgba(20, 71, 230, 0.18)"
+                        : "0 0 0 rgba(0,0,0,0)",
                     }}
                   >
                     {step.id}
                   </span>
 
-                  <span className="mt-3 text-xs sm:text-sm font-semibold text-black/80">
+                  <span
+                    className={`mt-3 text-xs sm:text-sm font-semibold transition-all duration-300 ${
+                      isActive
+                        ? "text-black"
+                        : "text-black/80 group-hover:text-[#1447e6]"
+                    }`}
+                  >
                     {step.title}
                   </span>
                 </button>
@@ -99,23 +109,23 @@ function Place() {
 
         {/* content block */}
         <div
-          className="mt-10 sm:mt-12 overflow-hidden bg-white border border-black/5 min-h-[420px] sm:min-h-[480px] lg:min-h-[520px]"
+          className="mt-10 sm:mt-12 overflow-hidden bg-white border border-black/5 min-h-[420px] sm:min-h-[480px] lg:min-h-[520px] shadow-sm"
           style={{ borderRadius: "2px" }}
         >
           <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_0.9fr] h-full min-h-[420px] sm:min-h-[480px] lg:min-h-[520px]">
             {/* image */}
-            <div className="relative h-[240px] sm:h-[300px] md:h-[360px] lg:h-full min-h-[240px] sm:min-h-[300px] lg:min-h-[520px]">
+            <div className="relative h-[240px] sm:h-[300px] md:h-[360px] lg:h-full min-h-[240px] sm:min-h-[300px] lg:min-h-[520px] overflow-hidden">
               <img
                 src={activeContent.image}
                 alt={activeContent.heading}
-                className="absolute inset-0 h-full w-full object-cover"
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 hover:scale-105"
               />
             </div>
 
             {/* text */}
             <div className="flex items-center bg-white px-5 py-8 sm:px-8 lg:px-10 min-h-[180px] sm:min-h-[180px] lg:min-h-[520px]">
               <div className="max-w-md">
-                <h3 className="text-2xl sm:text-3xl font-bold text-black leading-tight">
+                <h3 className="text-2xl sm:text-3xl font-bold text-black leading-tight transition duration-300">
                   {activeContent.heading}
                 </h3>
 
@@ -125,7 +135,7 @@ function Place() {
 
                 <button
                   type="button"
-                  className="mt-6 inline-flex items-center justify-center px-5 py-3 text-sm font-semibold text-white transition hover:opacity-95"
+                  className="mt-6 inline-flex items-center justify-center px-5 py-3 text-sm font-semibold text-white transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
                   style={{
                     backgroundColor: primary,
                     borderRadius: "2px",

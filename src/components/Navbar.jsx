@@ -1,11 +1,15 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 import { FiSearch } from "react-icons/fi";
 import logo from "../assets/Logo.png";
 
 function Navbar() {
   const primary = "#1447e6";
+  const navigate = useNavigate();
+
   const [open, setOpen] = useState(false);
+  const [showSearch, setShowSearch] = useState(false);
+  const [searchText, setSearchText] = useState("");
 
   const navItems = useMemo(
     () => [
@@ -25,6 +29,34 @@ function Navbar() {
       document.body.style.overflow = "";
     };
   }, [open]);
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+
+    const query = searchText.trim();
+
+    if (!query) {
+      navigate("/rent");
+      setShowSearch(false);
+      setOpen(false);
+      return;
+    }
+
+    navigate(`/rent?location=${encodeURIComponent(query)}`);
+    setShowSearch(false);
+    setOpen(false);
+  };
+
+  const handleSearchButtonClick = () => {
+    if (showSearch && searchText.trim()) {
+      navigate(`/rent?location=${encodeURIComponent(searchText.trim())}`);
+      setShowSearch(false);
+      setOpen(false);
+      return;
+    }
+
+    setShowSearch((prev) => !prev);
+  };
 
   const DesktopLink = ({ item }) => (
     <NavLink
@@ -81,59 +113,94 @@ function Navbar() {
     <header className="fixed top-3 left-0 right-0 z-50">
       <div className="container mx-auto px-4">
         {/* desktop / tablet navbar */}
-        <div
-          className="hidden md:flex items-center justify-between gap-4 bg-white/95 backdrop-blur-md border border-black/5 shadow-[0_10px_30px_rgba(0,0,0,0.08)] px-3 lg:px-4 py-2"
-         
-        >
-          {/* brand */}
-          <Link to="/" className="flex items-center gap-2 shrink-0">
-            <div
-              className="flex items-center gap-2 px-3 py-2"
-            
-            >
-              <img src={logo} alt="Logo" className="h-7 w-auto object-contain" />
-              <div className="leading-tight">
-                <div className="text-sm font-extrabold text-slate-900">
-                  Mogadishu
-                </div>
-                <div
-                  className="text-[10px] font-semibold"
-                  style={{ color: primary }}
-                >
-                  Rental Houses
+        <div className="hidden md:block">
+          <div className="flex items-center justify-between gap-4 bg-white/95 backdrop-blur-md border border-black/5 shadow-[0_10px_30px_rgba(0,0,0,0.08)] px-3 lg:px-4 py-2">
+            {/* brand */}
+            <Link to="/" className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center gap-2 px-3 py-2">
+                <img src={logo} alt="Logo" className="h-7 w-auto object-contain" />
+                <div className="leading-tight">
+                  <div className="text-sm font-extrabold text-slate-900">
+                    Mogadishu
+                  </div>
+                  <div
+                    className="text-[10px] font-semibold"
+                    style={{ color: primary }}
+                  >
+                    Rental Houses
+                  </div>
                 </div>
               </div>
-            </div>
-          </Link>
-
-          {/* center nav */}
-          <nav className="flex items-center gap-5 lg:gap-7">
-            {navItems.map((item) => (
-              <DesktopLink key={item.to} item={item} />
-            ))}
-          </nav>
-
-          {/* right actions */}
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              className="hidden lg:inline-flex h-10 w-10 items-center justify-center border border-black/10 bg-white text-slate-700 transition hover:bg-slate-50"
-          
-              aria-label="Search"
-            >
-              <FiSearch size={17} />
-            </button>
-
-            <Link
-              to="/contact"
-              className="inline-flex items-center justify-center px-4 lg:px-5 py-2.5 text-sm font-semibold text-white transition duration-300 hover:opacity-95"
-              style={{
-                backgroundColor: primary,
-             
-                boxShadow: "0 10px 24px rgba(20, 71, 230, 0.18)",
-              }}
-            >
-              Contact Us
             </Link>
+
+            {/* center nav */}
+            <nav className="flex items-center gap-5 lg:gap-7">
+              {navItems.map((item) => (
+                <DesktopLink key={item.to} item={item} />
+              ))}
+            </nav>
+
+            {/* right actions */}
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                onClick={handleSearchButtonClick}
+                className="hidden lg:inline-flex h-10 w-10 cursor-pointer items-center justify-center border border-black/10 bg-white text-slate-700 transition hover:bg-slate-50"
+                aria-label="Search"
+                title="Search rental houses"
+              >
+                <FiSearch size={17} />
+              </button>
+
+              <Link
+                to="/contact"
+                className="inline-flex items-center justify-center px-4 lg:px-5 py-2.5 text-sm font-semibold text-white transition duration-300 hover:opacity-95"
+                style={{
+                  backgroundColor: primary,
+                  boxShadow: "0 10px 24px rgba(20, 71, 230, 0.18)",
+                }}
+              >
+                Contact Us
+              </Link>
+            </div>
+          </div>
+
+          {/* desktop search bar */}
+          <div
+            className={`overflow-hidden transition-all duration-300 ${
+              showSearch
+                ? "max-h-40 opacity-100 mt-3"
+                : "max-h-0 opacity-0 mt-0 pointer-events-none"
+            }`}
+          >
+            <div className="bg-white/95 backdrop-blur-md border border-black/5 shadow-[0_10px_30px_rgba(0,0,0,0.08)] px-4 py-4">
+              <form
+                onSubmit={handleSearchSubmit}
+                className="flex flex-col gap-3 sm:flex-row sm:items-center"
+              >
+                <div className="flex-1 flex items-center gap-3 border border-black/10 bg-white px-4 py-3">
+                  <FiSearch size={18} className="text-slate-500 shrink-0" />
+                  <input
+                    type="text"
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                    placeholder="Search rental houses by location, district, or property type..."
+                    className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+                    autoFocus
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="inline-flex cursor-pointer items-center justify-center px-5 py-3 text-sm font-semibold text-white transition hover:opacity-95"
+                  style={{
+                    backgroundColor: primary,
+                    boxShadow: "0 10px 24px rgba(20, 71, 230, 0.18)",
+                  }}
+                >
+                  Search Rentals
+                </button>
+              </form>
+            </div>
           </div>
         </div>
 
@@ -164,9 +231,11 @@ function Navbar() {
 
           <div className="flex items-center gap-2">
             <button
-              className="inline-flex h-10 w-10 items-center justify-center bg-slate-100 text-slate-700 transition hover:bg-slate-200"
+              onClick={() => setShowSearch((prev) => !prev)}
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center bg-slate-100 text-slate-700 transition hover:bg-slate-200"
               style={{ borderRadius: 9999 }}
               aria-label="Search"
+              title="Search rental houses"
             >
               <FiSearch size={18} />
             </button>
@@ -187,6 +256,44 @@ function Navbar() {
                 />
               </svg>
             </button>
+          </div>
+        </div>
+
+        {/* mobile search bar */}
+        <div
+          className={`md:hidden overflow-hidden transition-all duration-300 ${
+            showSearch
+              ? "max-h-40 opacity-100 mt-3"
+              : "max-h-0 opacity-0 mt-0 pointer-events-none"
+          }`}
+        >
+          <div
+            className="bg-white/95 backdrop-blur-md border border-black/5 shadow-[0_10px_30px_rgba(0,0,0,0.08)] px-3 py-3"
+            style={{ borderRadius: 20 }}
+          >
+            <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3">
+              <div className="flex items-center gap-3 rounded-full bg-slate-100 px-4 py-3">
+                <FiSearch size={18} className="text-slate-500 shrink-0" />
+                <input
+                  type="text"
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  placeholder="Search rental houses..."
+                  className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center rounded-full px-4 py-3 text-sm font-semibold text-white transition hover:opacity-95"
+                style={{
+                  backgroundColor: primary,
+                  boxShadow: "0 12px 28px rgba(20, 71, 230, 0.2)",
+                }}
+              >
+                Search Rentals
+              </button>
+            </form>
           </div>
         </div>
       </div>
@@ -250,9 +357,11 @@ function Navbar() {
 
           <div className="mt-6 flex gap-3">
             <button
-              className="inline-flex h-11 w-11 items-center justify-center bg-slate-100 text-slate-700"
+              onClick={() => setShowSearch((prev) => !prev)}
+              className="inline-flex h-11 w-11 cursor-pointer items-center justify-center bg-slate-100 text-slate-700"
               style={{ borderRadius: 9999 }}
               aria-label="Search"
+              title="Search rental houses"
             >
               <FiSearch size={18} />
             </button>
@@ -269,6 +378,38 @@ function Navbar() {
             >
               Contact Us
             </Link>
+          </div>
+
+          <div
+            className={`overflow-hidden transition-all duration-300 ${
+              showSearch
+                ? "max-h-40 opacity-100 mt-4"
+                : "max-h-0 opacity-0 mt-0 pointer-events-none"
+            }`}
+          >
+            <form onSubmit={handleSearchSubmit} className="flex flex-col gap-3">
+              <div className="flex items-center gap-3 rounded-[14px] bg-slate-100 px-4 py-3">
+                <FiSearch size={18} className="text-slate-500 shrink-0" />
+                <input
+                  type="text"
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  placeholder="Search rental houses..."
+                  className="w-full bg-transparent text-sm text-slate-700 outline-none placeholder:text-slate-400"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center rounded-[14px] px-4 py-3 text-sm font-extrabold text-white transition hover:opacity-95"
+                style={{
+                  backgroundColor: primary,
+                  boxShadow: "0 12px 28px rgba(20, 71, 230, 0.2)",
+                }}
+              >
+                Search Rentals
+              </button>
+            </form>
           </div>
         </div>
       </aside>
